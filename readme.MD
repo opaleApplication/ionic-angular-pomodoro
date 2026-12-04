@@ -120,6 +120,8 @@ The interval only refreshes the display. It is not the source of truth for the
 countdown. `startTimer()` stores an absolute deadline based on `Date.now()`, and
 each refresh derives the remaining seconds from that deadline. This prevents
 timer drift when browsers throttle callbacks or iOS suspends the WebView.
+The tomato blinks in the last 10 seconds using CSS keyframes defined in the
+[Pomodoro component stylesheet](src/app/components/pomodoro/pomodoro.component.scss).
 
 Angular's `@HostListener` synchronizes the timer when a web document becomes
 visible. On iOS and Android, Capacitor's `appStateChange` event performs the same
