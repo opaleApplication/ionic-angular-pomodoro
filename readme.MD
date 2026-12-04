@@ -1,6 +1,6 @@
 # Pomodoro Timer
 
-A mobile-first Pomodoro timer built with Ionic 9, Angular 22, and Capacitor 8.
+A mobile-first Pomodoro timer built with Ionic 9, Angular 22, and Capacitor 9.
 This repository also serves as a learning example for students, interns, and
 developers getting started with this stack.
 
@@ -23,18 +23,18 @@ developers getting started with this stack.
 
 - Angular 22
 - Ionic Angular 9
-- Capacitor 8
+- Capacitor 9
 - TypeScript 6.0
 - Jasmine and Karma for unit tests
 - ESLint 9 for TypeScript and Angular templates
 
 ## Requirements
 
-- Node.js **22.23.4**, the version pinned in `.nvmrc` and used by CI
+- Node.js **24.23.0** LTS, the version pinned in `.nvmrc` and used by CI
 - npm, included with Node.js
 - Google Chrome to run the Karma tests
 
-The supported Node.js ranges are `^22.22.3`, `^24.15.0`, or `>=26.0.0`.
+The supported Node.js ranges are `^24.22.1` or `>=26.12.1`.
 Using the pinned version keeps local development consistent with CI.
 
 The browser compilation targets are declared explicitly in the `browserslist`
@@ -49,8 +49,8 @@ After cloning the repository, open a terminal in its root directory.
 If you use nvm or nvm-windows, install and activate the pinned Node.js version:
 
 ```bash
-nvm install 22.23.4
-nvm use 22.23.4
+nvm install 24.23.0
+nvm use 24.23.0
 ```
 
 On Windows, nvm may request administrator permission to switch Node.js versions.
@@ -162,17 +162,17 @@ npx cap open android
 npx cap open ios
 ```
 
-Android builds require Android Studio, the Android SDK, and a compatible JDK
-(Android Studio's bundled runtime is sufficient). iOS builds require macOS,
-Xcode, and CocoaPods. Web checks do not replace native builds and device testing,
-especially for native audio, application suspension, and notifications.
+Android builds require Android Studio 2026.1.4 or newer, Android SDK 37,
+and JDK 21 or newer. The minimum Android version is Android 8.0 (API 26).
+iOS builds require macOS and Xcode 27 or newer. Swift Package Manager loads
+Capacitor and its plugins from `node_modules` after `npx cap sync ios`.
 
 Validate native compilation from the repository root with:
 
 ```bash
-cd android && ./gradlew assembleDebug
+cd android && ./gradlew assembleDebug assembleRelease
 cd ../ios/App && xcodebuild \
-  -workspace App.xcworkspace \
+  -project App.xcodeproj \
   -scheme App \
   -configuration Debug \
   -sdk iphonesimulator \
@@ -180,8 +180,9 @@ cd ../ios/App && xcodebuild \
   build
 ```
 
-The iOS command performs an unsigned Simulator build. Release archives and
-physical-device builds still require the appropriate Apple signing setup.
+The Android release build runs R8. The iOS command performs an unsigned
+Simulator build. Release archives and physical-device builds still require
+the appropriate Apple signing setup.
 
 The first timer start can request notification permission on a native device.
 When permission is granted, the application schedules one notification for the
@@ -215,9 +216,9 @@ Use this physical-device checklist before a native release:
    is paused.
 6. Verify notification and audio behavior on both iOS and Android.
 
-`ios/App/Podfile.lock` and the Xcode workspace are tracked to keep native iOS
-dependency resolution reproducible. Capacitor-generated Android and iOS plugin
-registration files must be committed whenever `npx cap sync` changes them.
+`package-lock.json` pins the Capacitor and plugin versions used by both native
+platforms. Commit changes to the tracked Gradle files and
+`ios/App/CapApp-SPM/Package.swift` whenever `npx cap sync` updates them.
 
 The native iOS deployment target is **iOS 17**. Browser targets do not lower
 that native deployment target or override Angular 22's supported Baseline set.
@@ -226,11 +227,11 @@ and [Ionic 9 support matrix](https://github.com/ionic-team/ionic-framework/blob/
 
 ## Native validation status
 
-The web build, unit tests, and unsigned iOS Simulator build are validated by
-this repository's current checks. The following release checks remain manual:
+CI runs the linter, unit tests, and web build. The following release checks
+remain manual:
 
-- Android debug compilation requires a compatible JDK on the machine running
-  `cd android && ./gradlew assembleDebug`.
+- Android debug and release builds and the unsigned iOS Simulator build use
+  the native toolchains listed above.
 - Physical iOS and Android devices are required to validate application
   suspension, notification delivery, and native audio behavior after locking
   the screen.
